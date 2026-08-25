@@ -16,7 +16,7 @@ pylatexenc
 pre-commit
 ray[default]
 sentence-transformers
-tensordict<=0.6.2
+tensordict<=0.14.0
 torchdata
 transformers
 # vllm==0.8.4

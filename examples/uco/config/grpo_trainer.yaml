@@ -1,0 +1,51 @@
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+data:
+  train_files: data/processed/bigmath_train.parquet
+  val_files: data/processed/bigmath_validation.parquet
+  train_batch_size: 16
+  max_prompt_length: 1024
+  max_response_length: 1024
+  return_raw_chat: true
+
+actor_rollout_ref:
+  model:
+    path: ${oc.env:TEACHER_MODEL_PATH,Qwen/Qwen2.5-7B-Instruct}
+    trust_remote_code: true
+  actor:
+    ppo_mini_batch_size: 16
+    optim:
+      lr: 5.0e-6
+  rollout:
+    name: sglang
+    n: 4
+    multi_turn:
+      enable: true
+      max_assistant_turns: 10
+      max_user_turns: 10
+      interaction_config_path: examples/uco/config/interaction.yaml
+      discount_gamma: 0.95
+
+algorithm:
+  gamma: 0.95
+  adv_estimator: grpo
+  norm_adv_by_std_in_grpo: true
+  use_kl_in_reward: true
+  kl_penalty: kl
+  kl_ctrl:
+    type: fixed
+    kl_coef: 0.01
+
+trainer:
+  project_name: UCO
+  experiment_name: paper_reproduction
+  logger: [console]
+  val_before_train: false
+  n_gpus_per_node: 7
+  nnodes: 1
